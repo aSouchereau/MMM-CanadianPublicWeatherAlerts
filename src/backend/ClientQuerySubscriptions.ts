@@ -1,0 +1,43 @@
+import crypto from "node:crypto";
+import {Subscription, SubscriptionData, Topic} from "../types/Subscribe";
+import {DataSources} from "../types/DataSource";
+
+export class ClientQuerySubscriptions {
+    subscriptions: Map<string, Subscription> = new Map<string, Subscription>();
+
+    public subscribe(request: SubscriptionData) {
+        const subId = this.computeSubscriptionId(request.subscriber, request.source, request.topics, request.query);
+        const timestamp = new Date();
+        this.subscriptions.set(subId, {
+            id: subId,
+            subscriber: request.subscriber,
+            source: request.source,
+            topics: request.topics,
+            query: request.query,
+            expiry: timestamp.setHours(timestamp.getHours() + 2),
+            unsubscribed: false
+        });
+    }
+
+
+    public unsubscribeAllBySubscriber(subscriber: string) {
+        for (const sub of this.subscriptions.values()) {
+            if (sub.subscriber == subscriber) {
+                sub.unsubscribed = true;
+                sub.expiry = Date.now();
+            }
+        }
+    }
+
+
+    private computeSubscriptionId(subscriber: string, source: DataSources, topics: Topic[], query: string) {
+        const raw = JSON.stringify([
+            subscriber,
+            source,
+            topics,
+            query
+        ]);
+
+        return crypto.createHash('sha256').update(raw).digest('hex');
+    }
+}
