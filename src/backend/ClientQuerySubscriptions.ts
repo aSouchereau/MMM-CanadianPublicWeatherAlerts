@@ -3,7 +3,7 @@ import {Subscription, SubscriptionData, Topic} from "../types/Subscribe";
 import {DataSources} from "../types/DataSource";
 
 export class ClientQuerySubscriptions {
-    subscriptions: Map<string, Subscription> = new Map<string, Subscription>();
+    private subscriptions: Map<string, Subscription> = new Map<string, Subscription>();
 
     public subscribe(request: SubscriptionData) {
         const subId = this.computeSubscriptionId(request.subscriber, request.source, request.topics, request.query);
@@ -27,6 +27,17 @@ export class ClientQuerySubscriptions {
                 sub.expiry = Date.now();
             }
         }
+    }
+
+
+    public getActiveSubscriptions() {
+        const activeSubscriptions = new Map<string, Subscription>();
+        for (const [key, sub] of this.subscriptions) {
+            if (sub.unsubscribed || (sub.expiry < Date.now())) continue;
+            activeSubscriptions.set(key, sub);
+        }
+
+        return activeSubscriptions;
     }
 
 
