@@ -6,6 +6,6 @@ export interface ModuleNotifications {
 }
 
 export interface HelperNotifications {
-    TOPIC_UPDATE: { topic: string; items: string[] }; // targeted: sendTo(id, ...)
-    ANNOUNCEMENT: { message: string };                // broadcast: send(...)
+    ALERT_UPDATE: { items: string[] }; // targeted: send(id, ...)
+    ANNOUNCEMENT: { message: string };                // broadcast(...)
 }
