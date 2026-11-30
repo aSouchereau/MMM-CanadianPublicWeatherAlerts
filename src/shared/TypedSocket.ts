@@ -36,10 +36,11 @@ export class TypedSocket<Send extends object, Receive extends object> {
 
     // Call from socketNotificationReceived
     public handle(notification: string, payload: unknown): void {
-        if (!isEnvelope(payload)) return;
-        if (payload.__to !== this.identity) return;
+        if (isEnvelope(payload)) {
+            if (payload.__to !== this.identity) return;
+            payload = payload.data;
+        }
 
-        payload = payload.data;
         (this.handlers as Record<string, ((p: unknown) => void) | undefined>)[notification]?.(payload);
     }
 }

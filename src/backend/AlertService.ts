@@ -12,13 +12,17 @@ export class AlertService {
     private pollClock: string | number | NodeJS.Timeout | undefined;
     private pollInterval: number = 240000; // 4 minutes
     private dataSource: DataSource;
+    private updateScheduled: boolean = false;
 
     public constructor(notificationsSocket: TypedSocket<HelperNotifications, ModuleNotifications>) {
         this.notificationSocket = notificationsSocket;
         this.dataSource = new BattleboardATOM();
 
         // Notification handlers
-        notificationsSocket.on("SUBSCRIBE", (payload: SubscriptionData) => this.subscriptions.subscribe(payload));
+        notificationsSocket.on("SUBSCRIBE", (payload: SubscriptionData) => {
+            this.subscriptions.subscribe(payload);
+            this.scheduleUpdate();
+        });
         notificationsSocket.on("UNSUBSCRIBE", (payload: { id: string })=> this.subscriptions.unsubscribeAllBySubscriber(payload.id));
 
         this.initPolling(true);
@@ -39,23 +43,40 @@ export class AlertService {
     }
 
 
+    private scheduleUpdate() {
+        // Delay briefly so several subscriptions sent together only trigger one update.
+        if (this.updateScheduled) return;
+        this.updateScheduled = true;
+        setTimeout(() => {
+            this.updateScheduled = false;
+            this.updateAll();
+        }, 100);
+    }
+
+
     private updateAll() {
         const activeSubscriptions = this.subscriptions.getActiveSubscriptions();
-        this.dataSource.update([...activeSubscriptions].map((sub): SubscriptionData => {
-            return {
-                query: sub[1].query,
-                source: sub[1].source,
-                subscriber: sub[1].subscriber,
-                topics: sub[1].topics
-            }
-        })).then((alerts) => this.deliverAlerts(alerts));
+        const updates = [...activeSubscriptions.values()].map((subscription) => {
+            return this.dataSource.update([subscription]).then((alerts) => ({
+                subscriber: subscription.subscriber,
+                alerts
+            }));
+        });
+
+        Promise.all(updates)
+            .then((results) => {
+                results.forEach(({subscriber, alerts}) => this.deliverAlerts(subscriber, alerts));
+            })
+            .catch((error) => {
+                console.error(`Failed to update alerts: ${error instanceof Error ? error.message : error}`);
+            });
     }
 
 
 
-    private deliverAlerts(alerts: any[]) {
+    private deliverAlerts(subscriber: string, alerts: any[]) {
         alerts.forEach(alert => {
-            this.notificationSocket.send(alert.subscriber, "ALERT_UPDATE", { items: alert });
+            this.notificationSocket.send(subscriber, "ALERT_UPDATE", { items: alert });
         });
     }
 

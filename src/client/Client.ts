@@ -2,6 +2,9 @@ import * as Log from 'logger';
 import moment from 'moment';
 import {Config} from "../types/Config";
 import {DataSources} from "../types/DataSource";
+import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
+import {SubscriptionData} from "../types/Subscribe";
+import {TypedSocket} from "../shared/TypedSocket";
 
 
 Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
@@ -40,7 +43,35 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
 
         moment.locale(this.config.lang);
 
-        this.sendSocketNotification('CPWA_CONFIG', this.config);
+        this.notificationSocket = new TypedSocket<ModuleNotifications, HelperNotifications>(
+            (notification, payload) => this.sendSocketNotification(notification, payload),
+            this.identifier
+        );
+
+        this.notificationSocket.on("ALERT_UPDATE", (payload: HelperNotifications["ALERT_UPDATE"]) => {
+            Log.log(`[${this.name}] Received raw alert data:`, payload.items);
+        });
+
+        this.notificationSocket.on("ANNOUNCEMENT", (payload: HelperNotifications["ANNOUNCEMENT"]) => {
+            Log.log(`[${this.name}] ${payload.message}`);
+        });
+
+        this.getSubscriptions().forEach((subscription: SubscriptionData) => {
+            this.notificationSocket.broadcast("SUBSCRIBE", subscription);
+        });
+    },
+
+
+    // Convert the configured regions into subscriptions for the node helper.
+    getSubscriptions(): SubscriptionData[] {
+        return this.config.regions
+            .filter((region) => Boolean(region.code))
+            .map((region) => ({
+                source: region.source ?? this.config.dataSource,
+                subscriber: this.identifier,
+                topics: ["weather"],
+                query: region.code
+            }));
     },
 
 
@@ -171,61 +202,6 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
 
 
     socketNotificationReceived(notification, payload) {
-        if (notification === "CPWA_STARTED") { // Updates dom after node_helper receives config
-            this.updateDom();
-        }
-        else if (notification === "CPWA_UPDATE") {
-            this.currentAlerts = [];
-
-            if (payload.length !== 0) {
-                // If only one alert, temporarily disable transition animation.
-                // Restore the original animation speed when multiple alerts are present.
-                if (payload.length === 1) {
-                    this.config.animationSpeed = 0;
-                } else {
-                    this.config.animationSpeed = this.baseAnimationSpeed;
-                }
-
-                // Sort: higher severity first (RED > ORANGE > YELLOW), then newest updated first
-                const sorted = payload.slice().sort((a: any, b: any) => {
-                    const aTitle = (a && a.title && a.title[0]) ? String(a.title[0]) : "";
-                    const bTitle = (b && b.title && b.title[0]) ? String(b.title[0]) : "";
-
-                    const ra = this.getSeverityRank(aTitle);
-                    const rb = this.getSeverityRank(bTitle);
-                    if (ra !== rb) return rb - ra;
-
-                    const au = (a && a.updated && a.updated[0]) ? Date.parse(a.updated[0]) : NaN;
-                    const bu = (b && b.updated && b.updated[0]) ? Date.parse(b.updated[0]) : NaN;
-                    if (Number.isFinite(au) && Number.isFinite(bu) && au !== bu) return bu - au;
-
-                    return 0;
-                });
-
-                if (this.config.debug) {
-                    Log.info(`[${this.name}] Received ${payload.length} alerts; displaying ${sorted.length} after sort`);
-                    Log.info(`[${this.name}] Top 5 (title -> class): ` +
-                        sorted.slice(0, 5).map((e: any) => {
-                            const t = (e && e.title && e.title[0]) ? String(e.title[0]) : "";
-                            return `${t} -> ${this.getSeverityClass(t) || "none"}`;
-                        }).join(" | "));
-                }
-
-                this.currentAlerts = sorted;
-                this.startDisplayTimer();
-
-            } else {
-                this.AlertTitle = "";
-                this.AlertRegion = "";
-                this.AlertTime = "";
-                this.updateDom();
-
-                clearInterval(this.timer);
-                this.config.animationSpeed = this.baseAnimationSpeed;
-
-                Log.log(`[${this.name}] No Alerts in effect for configured regions`);
-            }
-
-        }
+        this.notificationSocket.handle(notification, payload);
     }
 });
