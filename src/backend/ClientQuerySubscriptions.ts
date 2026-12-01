@@ -14,6 +14,7 @@ export class ClientQuerySubscriptions {
             source: request.source,
             topics: request.topics,
             query: request.query,
+            lang: request.lang,
             expiry: timestamp.setHours(timestamp.getHours() + 2),
             unsubscribed: false
         });

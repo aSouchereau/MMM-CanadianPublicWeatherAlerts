@@ -4,7 +4,8 @@ export interface Config {
     lang: 'en' | 'fr',
     regions: Array<{
         code: string,
-        source?: DataSources | null
+        source?: DataSources | null,
+        lang?: 'en' | 'fr',
     }>,
     animationSpeed: number,
     displayInterval: number,

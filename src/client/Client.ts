@@ -14,6 +14,7 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
             {
                 code: "",
                 source: null,
+                lang: "en",
             }
         ],
         animationSpeed: 1000, // one second (ms)
@@ -70,6 +71,7 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
                 source: region.source ?? this.config.dataSource,
                 subscriber: this.identifier,
                 topics: ["weather"],
+                lang: region.lang ?? this.config.lang,
                 query: region.code
             }));
     },

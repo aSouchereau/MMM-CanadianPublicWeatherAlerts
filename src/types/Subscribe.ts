@@ -11,6 +11,7 @@ export interface SubscriptionData {
     subscriber: string,
     topics: Topic[],
     query: string,
+    lang: "en" | "fr"
 }
 
 export type Topic = "all" | "weather" | "highway" | "costal-flooding";

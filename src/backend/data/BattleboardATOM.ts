@@ -18,7 +18,10 @@ export class BattleboardATOM implements DataSource {
         const urls = [];
 
         for (let i = 0; i < queries.length; i++) {
-            urls.push(`/rss/battleboard/${queries[i].query}.xml`);
+            let lang;
+            if (queries[i].lang == "en") lang = "e";
+            if (queries[i].lang == "fr") lang = "f";
+            urls.push(`/rss/battleboard/${queries[i].query}_${lang ?? "e"}.xml`);
         }
 
         return urls;
