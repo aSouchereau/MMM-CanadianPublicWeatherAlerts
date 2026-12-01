@@ -1,3 +1,4 @@
+import 'source-map-support/register.js';
 import NodeHelper from 'node_helper';
 import {TypedSocket} from "../shared/TypedSocket";
 import {AlertService} from "./AlertService";

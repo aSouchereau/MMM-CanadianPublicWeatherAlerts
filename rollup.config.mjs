@@ -23,9 +23,9 @@ const bannerText = `/*! ********************************************************
 export default [
     {
         input: './src/client/Client.ts',
-        external: ['logger'],
+        external: ['logger', 'moment'],
         plugins: [
-            typescript(),
+            typescript({ sourceMap: true, inlineSources: true }),
             nodeResolve(),
             commonjs(),
             terser({
@@ -39,8 +39,11 @@ export default [
             banner: bannerText,
             file: `./${pkg.main}`,
             format: 'iife',
+            sourcemap: true,
+            sourcemapExcludeSources: false,
             globals: {
-                logger: 'Log'
+                logger: 'Log',
+                moment: 'moment',
             }
         }
     },
@@ -51,11 +54,12 @@ export default [
             banner: bannerText,
             file: './node_helper.js',
             format: 'cjs',
-            interop: 'auto'
+            interop: 'auto',
+            sourcemap: true
         },
         plugins: [
             json(),
-            typescript(),
+            typescript({ sourceMap: true, inlineSources: true }),
             nodeResolve(),
             commonjs({
                 requireReturnsDefault: 'auto'

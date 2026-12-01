@@ -31,11 +31,11 @@
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c --watch",
-    "typecheck": "tsc -p tsconfig.frontend.json --noEmit && tsc -p tsconfig.backend.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src"
   },
   "dependencies": {
-    "moment": "^2.31.0",
+    "source-map-support": "^0.5.21",
     "xml2js": "0.5.0"
   },
   "devDependencies": {
@@ -48,6 +48,7 @@
     "@types/node": "^26.6.11",
     "@types/xml2js": "^0.4.14",
     "eslint": "^10.16.0",
+    "moment": "^2.31.0",
     "rollup": "^4.68.9",
     "tslib": "^2.9.1",
     "typescript": "^6.0.3",
