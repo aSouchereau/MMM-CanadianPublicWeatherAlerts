@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import {Subscription, SubscriptionData, Topic} from "../types/Subscribe";
 import {DataSources} from "../types/DataSource";
+import Log from 'logger';
 
 export class ClientQuerySubscriptions {
     private subscriptions: Map<string, Subscription> = new Map<string, Subscription>();
@@ -18,6 +19,8 @@ export class ClientQuerySubscriptions {
             expiry: timestamp.setHours(timestamp.getHours() + 2),
             unsubscribed: false
         });
+
+        Log.log(`[MMM-CanadianPublicWeatherAlerts] Subscription to ${request.query} received from ${request.subscriber}`);
     }
 
 

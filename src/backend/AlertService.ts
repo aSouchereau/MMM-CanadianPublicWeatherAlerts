@@ -4,6 +4,7 @@ import {TypedSocket} from "../shared/TypedSocket";
 import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
 import {DataSource} from "../types/DataSource";
 import {BattleboardATOM} from "./data/BattleboardATOM";
+import Log from "logger";
 
 export class AlertService {
     private notificationSocket: TypedSocket<HelperNotifications, ModuleNotifications>;
@@ -68,7 +69,7 @@ export class AlertService {
                 results.forEach(({subscriber, alerts}) => this.deliverAlerts(subscriber, alerts));
             })
             .catch((error) => {
-                console.error(`Failed to update alerts: ${error instanceof Error ? error.message : error}`);
+                Log.error(`Failed to update alerts: ${error instanceof Error ? error.message : error}`);
             });
     }
 
