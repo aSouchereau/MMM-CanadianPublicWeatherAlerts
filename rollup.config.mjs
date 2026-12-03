@@ -5,6 +5,7 @@ import terser from '@rollup/plugin-terser'
 import typescript from '@rollup/plugin-typescript'
 
 import pkg from './package.json' with { type: 'json' }
+import replace from "@rollup/plugin-replace";
 
 const bannerText = `/*! *****************************************************************************
   ${pkg.name}
@@ -20,6 +21,16 @@ const bannerText = `/*! ********************************************************
 ***************************************************************************** */
 
 `
+
+const defines = replace({
+    preventAssignment: true,
+    values: {
+        __MODULE_NAME__: JSON.stringify(pkg.name),
+        __MODULE_VERSION__: JSON.stringify(pkg.version),
+        __MODULE_AUTHOR__: JSON.stringify(pkg.author),
+    }
+});
+
 export default [
     {
         input: './src/client/Client.ts',
@@ -33,7 +44,8 @@ export default [
                     comments: false,
                     preamble: bannerText.trim()
                 }
-            })
+            }),
+            defines
         ],
         output: {
             banner: bannerText,
@@ -69,7 +81,8 @@ export default [
                     comments: false,
                     preamble: bannerText.trim()
                 }
-            })
+            }),
+            defines
         ]
     }
 ]

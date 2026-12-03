@@ -1,10 +1,11 @@
-import * as Log from 'logger';
 import moment from 'moment';
 import {Config} from "../types/Config";
 import {DataSources} from "../types/DataSource";
 import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
 import {SubscriptionData} from "../types/Subscribe";
 import {TypedSocket} from "../shared/TypedSocket";
+import {ModuleLog} from "../shared/ModuleLog";
+import {setLanguage} from "../shared/Translations";
 
 
 Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
@@ -33,7 +34,10 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
 
 
     start() {
-        Log.log("Starting module: " + this.name);
+        setLanguage(this.config.lang ?? config.language);
+        ModuleLog.setDebugOverride(this.config.debug);
+
+        let moduleId = this.identifier;
 
         this.isLoaded = false;
 
@@ -50,16 +54,18 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
         );
 
         this.notificationSocket.on("ALERT_UPDATE", (payload: HelperNotifications["ALERT_UPDATE"]) => {
-            Log.log(`[${this.name}] Received raw alert data:`, payload.items);
+            ModuleLog.debug('client.update.received', { id: JSON.stringify(payload.items.id), title: JSON.stringify(payload.items.title), raw: payload.items });
         });
 
         this.notificationSocket.on("ANNOUNCEMENT", (payload: HelperNotifications["ANNOUNCEMENT"]) => {
-            Log.log(`[${this.name}] ${payload.message}`);
+            ModuleLog.raw("info", `Received announcement from server: ${payload.message}`);
         });
 
         this.getSubscriptions().forEach((subscription: SubscriptionData) => {
             this.notificationSocket.broadcast("SUBSCRIBE", subscription);
         });
+
+        ModuleLog.info('started', `ID: ${moduleId}`);
     },
 
 
@@ -196,7 +202,7 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
             if (this.config.debug) {
                 const e = this.currentAlerts[this.currentAlertID];
                 const t = (e && e.title && e.title[0]) ? String(e.title[0]) : "";
-                Log.info(`[${this.name}] Rotating to alert ${this.currentAlertID + 1}/${this.currentAlerts.length}: ${t}`);
+                ModuleLog.raw('debug', `Rotating to alert ${this.currentAlertID + 1}/${this.currentAlerts.length}: ${t}`);
             }
             this.displayAlerts();
         }, this.config.displayInterval + this.config.animationSpeed);

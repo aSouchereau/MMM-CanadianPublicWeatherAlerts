@@ -4,7 +4,7 @@ import {TypedSocket} from "../shared/TypedSocket";
 import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
 import {DataSource} from "../types/DataSource";
 import {BattleboardATOM} from "./data/BattleboardATOM";
-import Log from "logger";
+import {ModuleLog} from "../shared/ModuleLog";
 
 export class AlertService {
     private notificationSocket: TypedSocket<HelperNotifications, ModuleNotifications>;
@@ -27,6 +27,8 @@ export class AlertService {
         notificationsSocket.on("UNSUBSCRIBE", (payload: { id: string })=> this.subscriptions.unsubscribeAllBySubscriber(payload.id));
 
         this.initPolling(true);
+
+        notificationsSocket.broadcast("ANNOUNCEMENT", { message: "Started"});
     }
 
     /**
@@ -69,7 +71,7 @@ export class AlertService {
                 results.forEach(({subscriber, alerts}) => this.deliverAlerts(subscriber, alerts));
             })
             .catch((error) => {
-                Log.error(`Failed to update alerts: ${error instanceof Error ? error.message : error}`);
+                ModuleLog.raw('error', `Failed to update alerts: ${error instanceof Error ? error.message : error}`);
             });
     }
 

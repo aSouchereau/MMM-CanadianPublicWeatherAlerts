@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import {Subscription, SubscriptionData, Topic} from "../types/Subscribe";
 import {DataSources} from "../types/DataSource";
-import Log from 'logger';
+import {ModuleLog} from "../shared/ModuleLog";
 
 export class ClientQuerySubscriptions {
     private subscriptions: Map<string, Subscription> = new Map<string, Subscription>();
@@ -20,7 +20,8 @@ export class ClientQuerySubscriptions {
             unsubscribed: false
         });
 
-        Log.log(`[MMM-CanadianPublicWeatherAlerts] Subscription to ${request.query} received from ${request.subscriber}`);
+        ModuleLog.info('server.subscription.received', `de/from ${request.subscriber} to/à ${request.query}`);
+        ModuleLog.raw('debug', request);
     }
 
 
