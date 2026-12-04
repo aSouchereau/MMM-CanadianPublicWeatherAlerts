@@ -58,17 +58,19 @@ export class AlertService {
 
 
     private updateAll() {
-        const activeSubscriptions = this.subscriptions.getActiveSubscriptions();
-        const updates = [...activeSubscriptions.values()].map((subscription) => {
-            return this.dataSource.update([subscription]).then((alerts) => ({
-                subscriber: subscription.subscriber,
-                alerts
-            }));
-        });
+        const activeSubscriptions = [...this.subscriptions.getActiveSubscriptions().values()];
+        const queries: SubscriptionData[] = activeSubscriptions.map((subscription) => ({
+            source: subscription.source,
+            subscriber: subscription.subscriber,
+            topics: subscription.topics,
+            query: subscription.query,
+            lang: subscription.lang
+        }));
+        const subscribers = [...new Set(activeSubscriptions.map((subscription) => subscription.subscriber))];
 
-        Promise.all(updates)
-            .then((results) => {
-                results.forEach(({subscriber, alerts}) => this.deliverAlerts(subscriber, alerts));
+        this.dataSource.update(queries)
+            .then((alerts) => {
+                alerts.forEach((alert) => this.deliverAlerts(alert, subscribers));
             })
             .catch((error) => {
                 ModuleLog.raw('error', `Failed to update alerts: ${error instanceof Error ? error.message : error}`);
@@ -77,8 +79,9 @@ export class AlertService {
 
 
 
-    private deliverAlerts(subscriber: string, alerts: any[]) {
-        alerts.forEach(alert => {
+    private deliverAlerts(alert: any, subscribers: string[]) {
+        const targets = typeof alert?.subscriber === "string" ? [alert.subscriber] : subscribers;
+        targets.forEach((subscriber) => {
             this.notificationSocket.send(subscriber, "ALERT_UPDATE", { items: alert });
         });
     }
