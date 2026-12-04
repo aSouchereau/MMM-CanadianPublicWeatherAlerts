@@ -5,6 +5,7 @@ import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
 import {DataSource} from "../types/DataSource";
 import {BattleboardATOM} from "./data/BattleboardATOM";
 import {ModuleLog} from "../shared/ModuleLog";
+import {setLanguage} from "../shared/Translations";
 
 export class AlertService {
     private notificationSocket: TypedSocket<HelperNotifications, ModuleNotifications>;
@@ -18,6 +19,7 @@ export class AlertService {
     public constructor(notificationsSocket: TypedSocket<HelperNotifications, ModuleNotifications>) {
         this.notificationSocket = notificationsSocket;
         this.dataSource = new BattleboardATOM();
+        setLanguage(config.language);
 
         // Notification handlers
         notificationsSocket.on("SUBSCRIBE", (payload: SubscriptionData) => {

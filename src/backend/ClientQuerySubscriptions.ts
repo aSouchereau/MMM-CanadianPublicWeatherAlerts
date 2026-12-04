@@ -20,7 +20,7 @@ export class ClientQuerySubscriptions {
             unsubscribed: false
         });
 
-        ModuleLog.info('server.subscription.received', `de/from ${request.subscriber} to/à ${request.query}`);
+        ModuleLog.info('server.subscription.received', `${request.subscriber} - ${request.query}`);
         ModuleLog.raw('debug', request);
     }
 
