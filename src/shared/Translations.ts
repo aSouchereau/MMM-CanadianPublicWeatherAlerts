@@ -29,7 +29,7 @@ export type MessageKey = keyof typeof translations
 let active: Language | 'off' = 'off'
 
 /**
- * @param {string | null} value Accepts MagicMirror language codes ("fr", "fr-CA", "en", "en_CA", "en_US", etc.). Unknown values fall back to "off".
+ * @param value Accepts MagicMirror language codes ("fr", "fr-CA", "en", "en_CA", "en_US", etc.). Unknown values fall back to "off".
  */
 export function setLanguage(value?: string | null): void {
     const code = value?.toLowerCase().split(/[-_]/)[0] ?? ''
@@ -37,7 +37,8 @@ export function setLanguage(value?: string | null): void {
 }
 
 /**
- * @returns {string} The translation for the active language. When 'off', returns the key itself.
+ * @param key The translation key
+ * @returns The translation for the active language. When 'off', returns the key itself.
  */
 export function getTranslation(key: MessageKey): string {
     return active === 'off' ? key : translations[key][active]

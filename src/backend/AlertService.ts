@@ -1,10 +1,10 @@
 import { SubscriptionData } from "../types/Subscribe";
 import {ClientQuerySubscriptions} from "./ClientQuerySubscriptions";
 import {TypedSocket} from "../shared/TypedSocket";
-import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
+import {HelperNotifications, ModuleNotifications, RawAlert} from "../types/Notifications";
 import {DataSource} from "../types/DataSource";
 import {BattleboardATOM} from "./data/BattleboardATOM";
-import {ModuleLog} from "../shared/ModuleLog";
+import * as ModuleLog from "../shared/ModuleLog";
 import {setLanguage} from "../shared/Translations";
 
 export class AlertService {
@@ -12,9 +12,9 @@ export class AlertService {
     private subscriptions: ClientQuerySubscriptions = new ClientQuerySubscriptions();
     private readonly usePollingFallback: boolean = true;
     private pollClock: string | number | NodeJS.Timeout | undefined;
-    private pollInterval: number = 240000; // 4 minutes
+    private pollInterval = 240000; // 4 minutes
     private dataSource: DataSource;
-    private updateScheduled: boolean = false;
+    private updateScheduled = false;
 
     public constructor(notificationsSocket: TypedSocket<HelperNotifications, ModuleNotifications>) {
         this.notificationSocket = notificationsSocket;
@@ -35,8 +35,7 @@ export class AlertService {
 
     /**
      *  Set the polling clock to update all subscribed alerts. Works only if "this.usePollingFallback" is true
-     *
-     * @param state boolean: true enables/resets clock, false disables it
+     *  @param state boolean: true enables/resets clock, false disables it
      */
     private initPolling(state: boolean) {
         if (this.pollClock) clearInterval(this.pollClock);
@@ -81,7 +80,7 @@ export class AlertService {
 
 
 
-    private deliverAlerts(alert: any, subscribers: string[]) {
+    private deliverAlerts(alert: RawAlert, subscribers: string[]) {
         const targets = typeof alert?.subscriber === "string" ? [alert.subscriber] : subscribers;
         targets.forEach((subscriber) => {
             this.notificationSocket.send(subscriber, "ALERT_UPDATE", { items: alert });

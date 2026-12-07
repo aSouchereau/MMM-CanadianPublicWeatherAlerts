@@ -10,7 +10,4 @@ export interface HelperNotifications {
     ANNOUNCEMENT: { message: string }; // broadcast(...)
 }
 
-// Raw Environment Canada alert entry, as parsed from the data source.
-export interface RawAlert {
-    [key: string]: unknown;
-}
+export type RawAlert = Record<string, unknown>;

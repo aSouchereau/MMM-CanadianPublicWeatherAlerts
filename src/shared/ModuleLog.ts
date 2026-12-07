@@ -3,42 +3,75 @@ import { getTranslation, type MessageKey } from './Translations';
 
 type Level = 'debug' | 'info' | 'warn' | 'error';
 
-export class ModuleLog {
-    private static debugOverride: boolean = false;
+let debugOverride = false;
 
-    static setDebugOverride(value: boolean) {
-        ModuleLog.debugOverride = value;
-    }
+/**
+ *
+ * @param enabled Whether debug override should be enabled or not
+ */
+export function setDebugOverride(enabled: boolean) {
+    debugOverride = enabled;
+}
 
-    static debug(key: MessageKey, data?: unknown): void {
-        ModuleLog.emit('debug', key, data);
-    }
+/**
+ *
+ * @param key Translation key
+ * @param data Custom log message data
+ */
+export function  debug(key: MessageKey, data?: unknown): void {
+    emit('debug', key, data);
+}
 
-    static info(key: MessageKey, data?: unknown): void {
-        ModuleLog.emit('info', key, data);
-    }
+/**
+ *
+ * @param key Translation key
+ * @param data Custom log message data
+ */
+export function  info(key: MessageKey, data?: unknown): void {
+    emit('info', key, data);
+}
 
-    static warn(key: MessageKey, data?: unknown): void {
-        ModuleLog.emit('warn', key, data);
-    }
+/**
+ *
+ * @param key Translation key
+ * @param data Custom log message data
+ */
+export function  warn(key: MessageKey, data?: unknown): void {
+    emit('warn', key, data);
+}
 
-    static error(key: MessageKey, data?: unknown): void {
-        ModuleLog.emit('error', key, data);
-    }
+/**
+ *
+ * @param key Translation key
+ * @param data Custom log message data
+ */
+export function  error(key: MessageKey, data?: unknown): void {
+    emit('error', key, data);
+}
 
-    static raw(level?: Level, data?: unknown): void {
-        Log[level ?? 'log'](`[${__MODULE_NAME__}]`, data);
-    }
+/**
+ *
+ * @param level Log level
+ * @param data Custom log message data
+ */
+export function  raw(level?: Level, data?: unknown): void {
+    Log[level ?? 'log'](`[${__MODULE_NAME__}]`, data);
+}
 
-    private static emit(level: Level, key: MessageKey, data?: unknown): void {
-        const debugOverride = ModuleLog.debugOverride && level === 'debug';
-        const message = `[${__MODULE_NAME__}] ${debugOverride ? '[DEBUG] ' : ''}${getTranslation(key)}`;
+/**
+ *
+ * @param level Log level
+ * @param key Translation key
+ * @param data Custom log message data
+ */
+export function  emit(level: Level, key: MessageKey, data?: unknown): void {
+    const override = debugOverride && level === 'debug';
+    const message = `[${__MODULE_NAME__}] ${override ? '[DEBUG] ' : ''}${getTranslation(key)}`;
 
-        level = debugOverride ? 'info' : level;
-        if (data === undefined) {
-            Log[level](message)
-        } else {
-            Log[level](message, data)
-        }
+    level = override ? 'info' : level;
+    if (data === undefined) {
+        Log[level](message)
+    } else {
+        Log[level](message, data)
     }
 }

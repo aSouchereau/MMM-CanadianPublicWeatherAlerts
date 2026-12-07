@@ -4,7 +4,7 @@ import {DataSources} from "../types/DataSource";
 import {HelperNotifications, ModuleNotifications} from "../types/Notifications";
 import {SubscriptionData} from "../types/Subscribe";
 import {TypedSocket} from "../shared/TypedSocket";
-import {ModuleLog} from "../shared/ModuleLog";
+import * as ModuleLog from "../shared/ModuleLog";
 import {setLanguage} from "../shared/Translations";
 
 
@@ -37,7 +37,7 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
         setLanguage(this.config.lang ?? config.language);
         ModuleLog.setDebugOverride(this.config.debug);
 
-        let moduleId = this.identifier;
+        const moduleId = this.identifier;
 
         this.isLoaded = false;
 
@@ -84,8 +84,8 @@ Module.register<Config>('MMM-CanadianPublicWeatherAlerts', {
 
 
     getDom() {
-        let wrapper = document.createElement("div");
-        let innerElem = document.createElement("div");
+        const wrapper = document.createElement("div");
+        const innerElem = document.createElement("div");
         if (!this.loaded) {
             innerElem.innerHTML = "";
         }

@@ -1,4 +1,5 @@
 import {SubscriptionData} from "./Subscribe";
+import {RawAlert} from "./Notifications";
 
 export enum DataSources {
     BATTLEBOARD = "battleboard_atom_rss",
@@ -6,5 +7,5 @@ export enum DataSources {
 }
 
 export interface DataSource {
-    update(queries: SubscriptionData[]): Promise<any[]>;
+    update(queries: SubscriptionData[]): Promise<RawAlert[]>;
 }

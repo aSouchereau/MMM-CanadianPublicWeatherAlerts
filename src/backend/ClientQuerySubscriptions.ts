@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import {Subscription, SubscriptionData, Topic} from "../types/Subscribe";
 import {DataSources} from "../types/DataSource";
-import {ModuleLog} from "../shared/ModuleLog";
+import * as ModuleLog from "../shared/ModuleLog";
 
 export class ClientQuerySubscriptions {
     private subscriptions: Map<string, Subscription> = new Map<string, Subscription>();

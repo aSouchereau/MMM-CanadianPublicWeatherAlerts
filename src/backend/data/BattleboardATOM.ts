@@ -2,12 +2,13 @@ import https from "node:https";
 import xml2js from "xml2js";
 import {SubscriptionData} from "../../types/Subscribe";
 import {DataSource} from "../../types/DataSource";
+import {RawAlert} from "../../types/Notifications";
 
 export class BattleboardATOM implements DataSource {
     private readonly API_BASE_URL: string = "weather.gc.ca";
     private readonly REQUEST_TIMEOUT: number = 15000;
 
-    public async update(queries: SubscriptionData[]): Promise<any[]> {
+    public async update(queries: SubscriptionData[]): Promise<RawAlert[]> {
         const urls = this.generatePaths(queries);
         const results = await Promise.all(urls.map((url) => this.getData(url)));
         return results.flat();
@@ -17,11 +18,11 @@ export class BattleboardATOM implements DataSource {
     private generatePaths(queries: SubscriptionData[]) {
         const urls = [];
 
-        for (let i = 0; i < queries.length; i++) {
+        for (const query of queries) {
             let lang;
-            if (queries[i].lang == "en") lang = "e";
-            if (queries[i].lang == "fr") lang = "f";
-            urls.push(`/rss/battleboard/${queries[i].query}_${lang ?? "e"}.xml`);
+            if (query.lang == "en") lang = "e";
+            if (query.lang == "fr") lang = "f";
+            urls.push(`/rss/battleboard/${query.query}_${lang ?? "e"}.xml`);
         }
 
         return urls;
@@ -38,7 +39,7 @@ export class BattleboardATOM implements DataSource {
             }
         };
 
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve: (value: RawAlert) => void, reject) => {
             const req = https.get(options, (response) => {
                 if (response.statusCode !== 200) {
                     // Drain data to allow socket reuse
@@ -50,7 +51,7 @@ export class BattleboardATOM implements DataSource {
                 let data = "";
                 response.setEncoding("utf8");
                 response.on("data", (chunk) => { data += chunk; });
-                response.on("end", () => { resolve(this.parseData(data)); });
+                response.on("end", async () => { resolve(await this.parseData(data)); });
                 response.on("error", (err) => {
                     reject(new Error(`Failed reading response from ${url} - ${err.message}`));
                 });
@@ -67,12 +68,12 @@ export class BattleboardATOM implements DataSource {
     }
 
 
-    private async parseData(data: any) {
-        let result: any;
+    private async parseData(data: string) {
+        let result;
         try {
             result = await xml2js.parseStringPromise(data);
         } catch (err) {
-            throw new Error(`Error parsing XML data: ${err instanceof Error ? err.message : err}`);
+            throw new Error(`Error parsing XML data: ${err instanceof Error ? err.message : err}`, { cause: err });
         }
 
         return result?.feed?.entry ?? [];
